@@ -33,7 +33,7 @@
   --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-html { scroll-behavior: smooth; font-size: 16px; }
+html { scroll-behavior: smooth; font-size: 16px; overscroll-behavior-y: none; }
 
 body {
   font-family: var(--font-body);
@@ -41,9 +41,11 @@ body {
   color: var(--text-primary);
   line-height: 1.7;
   overflow-x: hidden;
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
 }
 
+a, button { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 
@@ -898,4 +900,299 @@ img { max-width: 100%; display: block; }
   .stat-number { font-size: 1.8rem; }
   .clients-grid { flex-direction: column; align-items: center; }
   .client-card { max-width: 100%; width: 100%; }
+}
+
+/* ========== PWA & NATIVE MOBILE APP ========== */
+.footer-install-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--accent);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.footer-install-btn:hover { opacity: 0.8; text-decoration: underline; }
+.footer-install-btn[hidden] { display: none; }
+
+.mobile-tabbar { display: none; }
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 998;
+    background: rgba(20, 19, 17, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border-light);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-tabbar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 4px;
+    border-radius: 12px;
+    color: var(--text-light);
+    font-size: 0.68rem;
+    font-weight: 500;
+    transition: var(--transition);
+  }
+
+  .mobile-tabbar a svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mobile-tabbar a.active {
+    color: var(--accent);
+    background: rgba(230, 215, 195, 0.08);
+  }
+
+  .whatsapp-float {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    right: 18px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .whatsapp-float svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+@media (display-mode: standalone) {
+  .navbar {
+    padding-top: calc(18px + env(safe-area-inset-top));
+  }
+
+  .navbar.scrolled {
+    padding-top: calc(14px + env(safe-area-inset-top));
+  }
+
+  .navbar, .mobile-tabbar, .btn, .pwa-modal {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* ========== PWA INSTALL MODAL ========== */
+.pwa-modal-backdrop[hidden],
+.pwa-install-steps[hidden],
+.pwa-toast[hidden] {
+  display: none !important;
+}
+
+.pwa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(10, 9, 8, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+.pwa-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  padding: 24px 22px calc(24px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-lg);
+  animation: pwaSheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pwaSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pwa-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-light);
+  background: var(--bg-card-alt);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.pwa-modal-close:hover {
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.pwa-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-right: 36px;
+}
+
+.pwa-modal-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.pwa-modal-brand {
+  font-family: var(--font-heading);
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.pwa-modal-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.pwa-modal-title {
+  font-family: var(--font-heading);
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.pwa-modal-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+
+.pwa-modal-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.pwa-modal-pills span {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.pwa-install-steps {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.pwa-install-steps-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.pwa-install-steps ol {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.pwa-inline-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  margin: 0 2px;
+}
+
+.pwa-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pwa-modal-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.pwa-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 2100;
+  background: var(--accent);
+  color: var(--bg-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-lg);
+  white-space: nowrap;
+}
+
+@media (min-width: 540px) {
+  .pwa-modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .pwa-modal {
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+  }
 }
